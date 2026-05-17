@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur Complet — LMNP vs Location Nue + Achat Maison (2026)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    padding: 18px;
+    font-size: 13px;
+}
+.container { max-width: 1500px; margin: 0 auto; }
+h1 { text-align: center; margin-bottom: 4px; color: #222; font-size: 25px; font-weight: 700; }
+.subtitle { text-align: center; color: #888; margin-bottom: 14px; font-size: 13px; }
+
+.help-banner {
+    background: #fff8e1;
+    border-left: 4px solid #ff9800;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: #6d4c00;
+    line-height: 1.5;
+}
+
+/* Top buttons */
+.top-buttons { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+.btn { padding: 9px 16px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-pdf { background: #e53935; color: white; }
+.btn-pdf:hover { background: #b71c1c; }
+.btn-save { background: #1976d2; color: white; }
+.btn-save:hover { background: #0d47a1; }
+.btn-load { background: #388e3c; color: white; }
+.btn-load:hover { background: #1b5e20; }
+.btn-reset { background: #757575; color: white; }
+.btn-reset:hover { background: #424242; }
+.btn-calc { background: #7b1fa2; color: white; width: 100%; margin-top: 10px; padding: 10px; font-size: 13px; }
+.btn-calc:hover { background: #4a148c; }
+
+/* Inputs grid */
+.main-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+@media (max-width: 1400px) { .main-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .main-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .main-grid { grid-template-columns: 1fr; } }
+
+.section {
+    background: white;
+    border-radius: 8px;
+    padding: 13px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.section h2 {
+    font-size: 13px;
+    margin-bottom: 10px;
+    color: #222;
+    border-bottom: 3px solid #1976d2;
+    padding-bottom: 6px;
+    font-weight: 700;
+}
+.section.appart h2 { border-color: #455a64; }
+.section.lmnp h2 { border-color: #ff9800; }
+.section.nue h2 { border-color: #1976d2; }
+.section.maison h2 { border-color: #7b1fa2; }
+.section.options h2 { border-color: #388e3c; }
+
+.input-group { margin-bottom: 7px; }
+label { display: block; font-size: 11px; font-weight: 500; margin-bottom: 2px; color: #555; }
+label .optional { color: #aaa; font-weight: 400; font-size: 10px; font-style: italic; }
+input[type="number"], select {
+    width: 100%;
+    padding: 6px 7px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+    background: #fafafa;
+}
+input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: #1976d2;
+    background: white;
+}
+input[type="number"]::placeholder { color: #ccc; }
+.note { font-size: 10px; color: #888; margin-top: 1px; line-height: 1.3; }
+.divider { height: 1px; background: #eee; margin: 9px 0; }
+.section-sub { font-size: 10px; font-weight: 700; color: #777; margin: 9px 0 5px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Toggle */
+.toggle-row { text-align: center; margin-bottom: 18px; }
+.toggle-btn { padding: 10px 28px; margin: 0 5px; font-size: 13px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.toggle-btn.active { background: #1976d2; color: white; box-shadow: 0 3px 10px rgba(25,118,210,0.3); }
+.toggle-btn.inactive { background: #e8eaf0; color: #666; }
+
+/* Banner */
+.banner {
+    display: flex; align-items: flex-start; gap: 15px;
+    padding: 16px 20px; border-radius: 10px; border-left: 6px solid;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 18px;
+}
+.banner-icon { font-size: 38px; flex-shrink: 0; }
+.banner-body h3 { font-size: 16px; margin-bottom: 6px; }
+.banner-body p { font-size: 12px; line-height: 1.7; }
+
+/* Dashboard */
+.dashboard {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; margin-bottom: 18px;
+}
+@media (max-width: 1200px) { .dashboard { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px)  { .dashboard { grid-template-columns: repeat(2, 1fr); } }
+
+.card {
+    background: white; border-radius: 8px; padding: 13px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); text-align: center;
+    border-top: 3px solid #999;
+}
+.card h3 { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+.card .value { font-size: 17px; font-weight: 700; color: #222; }
+.card .sub { font-size: 9px; color: #999; margin-top: 4px; }
+.card.orange { border-color: #ff9800; }
+.card.blue   { border-color: #1976d2; }
+.card.green  { border-color: #388e3c; }
+.card.purple { border-color: #7b1fa2; }
+.card.red    { border-color: #e53935; }
+.card.teal   { border-color: #00897b; }
+
+/* Fiscal */
+.fiscal-section {
+    background: white; border-radius: 10px; padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07); margin-bottom: 18px;
+}
+.fiscal-section > h3 { font-size: 15px; font-weight: 700; color: #222; border-bottom: 3px solid #1976d2; padding-bottom: 8px; margin-bottom: 14px; }
+.fiscal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media (max-width: 900px) { .fiscal-grid { grid-template-columns: 1fr; } }
+.fiscal-col { border-radius: 8px; padding: 14px; background: #f9f9f9; }
+.fiscal-col.lmnp { border-left: 5px solid #ff9800; }
+.fiscal-col.nue { border-left: 5px solid #1976d2; }
+.fiscal-col h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+
+.row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 12px; }
+.row:last-child { border-bottom: none; }
+.row .lbl { color: #555; }
+.row .val { font-weight: 700; color: #222; }
+.row.good  { background: #e8f5e9; border-radius: 5px; padding: 7px 10px; }
+.row.bad   { background: #ffebee; border-radius: 5px; padding: 7px 10px; }
+.row.warn  { background: #fff3e0; border-radius: 5px; padding: 7px 10px; }
+.row.total { background: #e3f2fd; border-radius: 5px; padding: 9px; font-weight: 700; }
+.row.good .val  { color: #1b5e20; }
+.row.bad  .val  { color: #b71c1c; }
+.row.warn .val  { color: #e65100; }
+.row.total .val { color: #0d47a1; font-size: 14px; }
+
+/* Verdict */
+.verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 900px) { .verdict-grid { grid-template-columns: 1fr; } }
+.verdict-box { padding: 14px; border-radius: 8px; border-left: 5px solid; font-size: 12px; line-height: 1.7; }
+.verdict-box.green { background: #e8f5e9; border-color: #388e3c; }
+.verdict-box.red   { background: #ffebee; border-color: #e53935; }
+.verdict-box h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+
+/* Notes */
+.notes-box { background: #e8eaf6; border-radius: 8px; padding: 14px; border-left: 5px solid #3949ab; }
+.notes-box h4 { font-size: 12px; font-weight: 700; margin-bottom: 8px; color: #1a237e; }
+.notes-box ul { margin: 0; padding-left: 18px; }
+.notes-box li { font-size: 11px; line-height: 1.7; color: #333; }
+
+/* Charts */
+.chart-section { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
+.chart-section h3 { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 12px; }
+.chart-wrap { height: 280px; }
+.chart-wrap-tall { height: 340px; }
+
+/* Year-by-year table */
+.table-section { background: white; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; overflow-x: auto; }
+.table-section h3 { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 12px; }
+table.yearly { width: 100%; border-collapse: collapse; font-size: 11px; }
+table.yearly thead { background: #1976d2; color: white; }
+table.yearly th, table.yearly td { padding: 6px 8px; text-align: right; border-bottom: 1px solid #eee; }
+table.yearly th:first-child, table.yearly td:first-child { text-align: left; font-weight: 600; }
+table.yearly tbody tr:hover { background: #f5f5f5; }
+table.yearly tbody tr:nth-child(5n) { border-bottom: 2px solid #ccc; }
+.toggle-table-btn { background: #455a64; color: white; padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.toggle-table-btn:hover { background: #263238; }
+
+/* Print */
+@media print {
+    body { background: white; padding: 0; font-size: 10px; }
+    .top-buttons, .toggle-row, .btn-calc, .no-print, .toggle-table-btn { display: none !important; }
+    .main-grid { grid-template-columns: repeat(3, 1fr); }
+    .section, .banner, .dashboard, .fiscal-section, .chart-section { box-shadow: none; break-inside: avoid; }
+    .dashboard { grid-template-columns: repeat(6, 1fr); }
+    .table-section { overflow: visible; }
+    #yearly-wrap { display: block !important; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>📊 Simulateur Complet — LMNP vs Nue + Achat Maison</h1>
+<p class="subtitle">Cash-flow · Fiscalité · Patrimoine · Lois 2026</p>
+
+<div class="help-banner">
+    💡 <strong>Tous les champs sont optionnels.</strong> Laissez à <strong>0</strong> ou videz une case si :
+    (1) la charge ne s'applique pas à votre projet ; (2) elle est déjà incluse ailleurs (ex. GLI dans les frais de gestion locative) ;
+    (3) vous n'avez pas l'information. Le simulateur n'ajoutera que ce que vous avez renseigné.
+</div>
+
+<div class="top-buttons no-print">
+    <button class="btn btn-pdf"   onclick="generatePDF()">🖨️ Imprimer / PDF</button>
+    <button class="btn btn-save"  onclick="saveData()">💾 Sauvegarder</button>
+    <button class="btn btn-load"  onclick="document.getElementById('fileInput').click()">📂 Importer</button>
+    <button class="btn btn-reset" onclick="resetData()">🔄 Réinitialiser</button>
+    <input type="file" id="fileInput" style="display:none" accept=".json" onchange="loadData(event)">
+</div>
+
+<!-- ═══════════ INPUTS ═══════════ -->
+<div class="main-grid">
+
+<!-- 1. APPART -->
+<div class="section appart">
+    <h2>🏠 APPART — Bien & Crédit</h2>
+    <div class="input-group">
+        <label>Prix d'achat initial (€) <span class="optional">(opt.)</span></label>
+        <input type="number" id="apart_prix_achat" value="220000" placeholder="0" oninput="calculate()">
+        <span class="note">Pour calcul plus-value / amortissement</span>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Année achat <span class="optional">(opt.)</span></label>
+            <input type="number" id="apart_annee" value="2018" placeholder="2018" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Valeur actuelle (€)</label>
+            <input type="number" id="apart_valeur" value="230000" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="divider"></div>
+    <div class="input-group">
+        <label>Reste du crédit (€)</label>
+        <input type="number" id="apart_reste_credit" value="183000" placeholder="0" oninput="calculate()">
+        <span class="note">0 si crédit soldé</span>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Mensualité (€)</label>
+            <input type="number" id="apart_mensualite" value="850" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Années restantes</label>
+            <input type="number" id="apart_duree" value="20" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Taux crédit (%) <span class="optional">(opt.)</span></label>
+            <input type="number" id="apart_taux" value="1.5" step="0.01" placeholder="0" oninput="calculate()">
+            <span class="note">Pour intérêts déductibles</span>
+        </div>
+        <div class="input-group">
+            <label>Ass. emprunt. (€/an)</label>
+            <input type="number" id="apart_assurance" value="288" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Charges propriétaire</p>
+    <div class="input-group">
+        <label>Taxe foncière (€/an)</label>
+        <input type="number" id="apart_taxe" value="1360" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Copro (€/mois)</label>
+            <input type="number" id="apart_copro" value="150" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Ass. PNO (€/an) <span class="optional">(opt.)</span></label>
+            <input type="number" id="apart_ass_pno" value="250" placeholder="0" oninput="calculate()">
+            <span class="note">Propriétaire non occupant</span>
+        </div>
+    </div>
+</div>
+
+<!-- 2. LMNP -->
+<div class="section lmnp">
+    <h2>🟠 LMNP (Meublé)</h2>
+    <div class="input-group">
+        <label>Loyer mensuel (€)</label>
+        <input type="number" id="lmnp_loyer" value="1200" placeholder="0" oninput="calculate()">
+        <span class="note">Hors charges récupérables</span>
+    </div>
+    <div class="input-group">
+        <label>Vacance locative (%) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_vacance" value="5" step="0.5" placeholder="0" oninput="calculate()">
+        <span class="note">% mois non loués/an</span>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Gestion & garanties</p>
+    <div class="input-group">
+        <label>Frais gestion (% loyer) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_gestion_pct" value="0" step="0.1" placeholder="0" oninput="calculate()">
+        <span class="note">7-9 % TTC si agence en gestion</span>
+    </div>
+    <div class="input-group">
+        <label>Frais agence fixes (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_agence_fixe" value="800" placeholder="0" oninput="calculate()">
+        <span class="note">0 si déjà inclus dans gestion %</span>
+    </div>
+    <div class="input-group">
+        <label>GLI (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_gli" value="0" placeholder="0" oninput="calculate()">
+        <span class="note">0 si incluse dans gestion</span>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Spécifique LMNP réel</p>
+    <div class="input-group">
+        <label>CFE (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_cfe" value="500" placeholder="0" oninput="calculate()">
+        <span class="note">Cotisation foncière des entreprises</span>
+    </div>
+    <div class="input-group">
+        <label>Comptable (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_comptable" value="500" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Renouvel. mobilier (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="lmnp_mobilier" value="300" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Mobilier initial (€) <span class="optional">(amort.)</span></label>
+        <input type="number" id="lmnp_mob_initial" value="5000" placeholder="0" oninput="calculate()">
+        <span class="note">Amorti sur 7 ans</span>
+    </div>
+</div>
+
+<!-- 3. NUE -->
+<div class="section nue">
+    <h2>🔵 Location Nue</h2>
+    <div class="input-group">
+        <label>Loyer mensuel (€)</label>
+        <input type="number" id="nue_loyer" value="900" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Vacance locative (%) <span class="optional">(opt.)</span></label>
+        <input type="number" id="nue_vacance" value="3" step="0.5" placeholder="0" oninput="calculate()">
+        <span class="note">Souvent plus faible qu'en meublé</span>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Régime fiscal</p>
+    <div class="input-group">
+        <label>Régime</label>
+        <select id="nue_regime" onchange="calculate()">
+            <option value="micro" selected>Micro-foncier (abattement 30 %)</option>
+            <option value="reel">Réel (charges + déficit foncier)</option>
+        </select>
+        <span class="note">Réel = intéressant si charges > 30 %</span>
+    </div>
+    <div class="input-group">
+        <label>Travaux annuels (€/an) <span class="optional">(régime réel)</span></label>
+        <input type="number" id="nue_travaux" value="0" placeholder="0" oninput="calculate()">
+        <span class="note">Déductibles en régime réel</span>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Gestion (optionnel)</p>
+    <div class="input-group">
+        <label>Frais gestion (% loyer) <span class="optional">(opt.)</span></label>
+        <input type="number" id="nue_gestion_pct" value="0" step="0.1" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>GLI (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="nue_gli" value="0" placeholder="0" oninput="calculate()">
+        <span class="note">0 si incluse dans gestion</span>
+    </div>
+</div>
+
+<!-- 4. MAISON -->
+<div class="section maison">
+    <h2>🏡 Maison (RP)</h2>
+    <div class="input-group">
+        <label>Prix d'achat (€)</label>
+        <input type="number" id="maison_prix" value="425000" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Apport personnel (€)</label>
+        <input type="number" id="maison_apport" value="45000" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Durée (ans)</label>
+            <input type="number" id="maison_duree" value="25" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Taux (%)</label>
+            <input type="number" id="maison_taux" value="2.6" step="0.01" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="input-group">
+        <label>Ass. emprunteur (€/an)</label>
+        <input type="number" id="maison_assurance" value="700" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Frais acquisition</p>
+    <div class="input-group">
+        <label>Frais notaire (€)</label>
+        <input type="number" id="maison_notaire" value="38000" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Garantie (€) <span class="optional">(opt.)</span></label>
+            <input type="number" id="maison_garantie" value="0" placeholder="0" oninput="calculate()">
+            <span class="note">Crédit Logement</span>
+        </div>
+        <div class="input-group">
+            <label>Dossier (€) <span class="optional">(opt.)</span></label>
+            <input type="number" id="maison_dossier" value="0" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Charges récurrentes</p>
+    <div class="input-group">
+        <label>Taxe foncière (€/an)</label>
+        <input type="number" id="maison_taxe" value="2000" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Entretien courant (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="maison_entretien" value="2000" placeholder="0" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Provision gros entretien (€/an) <span class="optional">(opt.)</span></label>
+        <input type="number" id="maison_gros_entretien" value="1000" placeholder="0" oninput="calculate()">
+        <span class="note">Toiture, chaudière, etc.</span>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Ass. hab. (€/an)</label>
+            <input type="number" id="maison_ass_hab" value="600" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Copro (€/mois) <span class="optional">(opt.)</span></label>
+            <input type="number" id="maison_copro" value="0" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+</div>
+
+<!-- 5. OPTIONS -->
+<div class="section options">
+    <h2>⚙️ Options & Fiscalité</h2>
+    <div class="input-group">
+        <label>Durée simulation (ans)</label>
+        <input type="number" id="duree_sim" value="20" placeholder="20" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Revenu mensuel foyer (€)</label>
+        <input type="number" id="revenu_foyer" value="7970" placeholder="0" oninput="calculate()">
+        <span class="note">Salaires nets du ménage</span>
+    </div>
+    <div class="input-group">
+        <label>Taux endettement max (%)</label>
+        <input type="number" id="taux_max" value="33" placeholder="33" oninput="calculate()">
+        <span class="note">Norme bancaire 33-35 %</span>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Fiscalité</p>
+    <div class="input-group">
+        <label>TMI (%)</label>
+        <select id="tmi" onchange="calculate()">
+            <option value="0">0 % (non imposable)</option>
+            <option value="11">11 %</option>
+            <option value="30" selected>30 %</option>
+            <option value="41">41 %</option>
+            <option value="45">45 %</option>
+        </select>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Prélèv. sociaux (%)</label>
+            <input type="number" id="ps_taux" value="17.2" step="0.1" placeholder="17.2" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Impôt PV (%)</label>
+            <input type="number" id="pv_taux" value="19" step="0.1" placeholder="19" oninput="calculate()">
+        </div>
+    </div>
+    <div class="divider"></div>
+    <p class="section-sub">Évolution dans le temps <span style="font-weight:400; color:#aaa;">(opt.)</span></p>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Reval. loyers (%/an)</label>
+            <input type="number" id="growth_loyer" value="2" step="0.1" placeholder="0" oninput="calculate()">
+            <span class="note">IRL ~2-3,5 %</span>
+        </div>
+        <div class="input-group">
+            <label>Inflation charges (%/an)</label>
+            <input type="number" id="growth_charges" value="2" step="0.1" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="input-row">
+        <div class="input-group">
+            <label>Apprec. appart (%/an)</label>
+            <input type="number" id="growth_appart" value="1.5" step="0.1" placeholder="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label>Apprec. maison (%/an)</label>
+            <input type="number" id="growth_maison" value="1.5" step="0.1" placeholder="0" oninput="calculate()">
+        </div>
+    </div>
+    <button class="btn btn-calc" onclick="calculate()">🔄 Recalculer</button>
+</div>
+
+</div><!-- /main-grid -->
+
+<!-- ═══════════ TOGGLE ═══════════ -->
+<div class="toggle-row no-print">
+    <button id="btn-lmnp" class="toggle-btn active"   onclick="switchScenario('lmnp')">🟠 LMNP (Meublé)</button>
+    <button id="btn-nue"  class="toggle-btn inactive" onclick="switchScenario('nue')">🔵 Location Nue</button>
+</div>
+
+<!-- ═══════════ BANNER ENDETTEMENT ═══════════ -->
+<div id="banner" class="banner">
+    <div class="banner-icon" id="banner-icon">—</div>
+    <div class="banner-body">
+        <h3 id="banner-title">—</h3>
+        <p  id="banner-text">—</p>
+    </div>
+</div>
+
+<!-- ═══════════ BANNER RENTABILITÉ LOCATION vs SALAIRE ═══════════ -->
+<div id="banner-renta" class="banner">
+    <div class="banner-icon" id="banner-renta-icon">—</div>
+    <div class="banner-body">
+        <h3 id="banner-renta-title">—</h3>
+        <p  id="banner-renta-text">—</p>
+    </div>
+</div>
+
+<!-- ═══════════ DASHBOARD 6 CARDS ═══════════ -->
+<div class="dashboard">
+    <div class="card orange"><h3>Scénario actif</h3><div class="value" id="dash-scenario">—</div><div class="sub">cliquez pour basculer</div></div>
+    <div class="card blue"><h3>Taux endettement</h3><div class="value" id="dash-taux">—</div><div class="sub" id="dash-taux-sub">—</div></div>
+    <div class="card teal"><h3>Cash-flow net</h3><div class="value" id="dash-cashflow">—</div><div class="sub">€/mois après impôts (Y1)</div></div>
+    <div class="card purple"><h3>Effort d'épargne</h3><div class="value" id="dash-effort">—</div><div class="sub">€/mois (maison+appart Y1)</div></div>
+    <div class="card red"><h3>Coût fiscal cumulé</h3><div class="value" id="dash-impots">—</div><div class="sub" id="dash-impots-sub">sur X ans + revente</div></div>
+    <div class="card green"><h3>Patrimoine net</h3><div class="value" id="dash-patrimoine">—</div><div class="sub" id="dash-patrimoine-sub">fin simulation</div></div>
+</div>
+
+<!-- ═══════════ FISCAL ═══════════ -->
+<div class="fiscal-section">
+    <h3>📋 Analyse fiscale détaillée — LMNP vs Nue</h3>
+    <div class="fiscal-grid">
+        <div class="fiscal-col lmnp">
+            <h4>🟠 LMNP — Régime Réel BIC</h4>
+            <div class="row"><span class="lbl">Loyer mensuel</span><span class="val" id="fl-loyer">—</span></div>
+            <div class="row"><span class="lbl">Loyer annuel effectif (vac.)</span><span class="val" id="fl-loyer-an">—</span></div>
+            <div class="row"><span class="lbl">Charges déductibles/an</span><span class="val" id="fl-charges">—</span></div>
+            <div class="row"><span class="lbl">Amort. bâti/an</span><span class="val" id="fl-amort-bati">—</span></div>
+            <div class="row"><span class="lbl">Amort. mobilier/an</span><span class="val" id="fl-amort-mob">—</span></div>
+            <div class="row"><span class="lbl">Résultat fiscal Y1</span><span class="val" id="fl-resultat">—</span></div>
+            <div class="divider"></div>
+            <div class="row good"><span class="lbl">✅ Impôt moyen/an</span><span class="val" id="fl-impot">—</span></div>
+            <div class="row good"><span class="lbl">✅ Impôt total sur <span id="fl-duree">20</span> ans</span><span class="val" id="fl-impot-total">—</span></div>
+            <div class="row warn"><span class="lbl">⚠️ Surcoût revente (amort. réintégrés)</span><span class="val" id="fl-revente">—</span></div>
+            <div class="row total"><span class="lbl">🎯 Coût fiscal TOTAL</span><span class="val" id="fl-total">—</span></div>
+        </div>
+        <div class="fiscal-col nue">
+            <h4 id="fn-titre">🔵 Location Nue — Micro-foncier</h4>
+            <div class="row"><span class="lbl">Loyer mensuel</span><span class="val" id="fn-loyer">—</span></div>
+            <div class="row"><span class="lbl">Loyer annuel effectif (vac.)</span><span class="val" id="fn-loyer-an">—</span></div>
+            <div class="row"><span class="lbl" id="fn-abat-lbl">Abattement (30 %)</span><span class="val" id="fn-abattement">—</span></div>
+            <div class="row"><span class="lbl">Revenus imposables Y1</span><span class="val" id="fn-rev-imp">—</span></div>
+            <div class="row"><span class="lbl">TMI</span><span class="val" id="fn-tmi">—</span></div>
+            <div class="row"><span class="lbl">Prélèvements sociaux</span><span class="val" id="fn-ps">—</span></div>
+            <div class="row"><span class="lbl">Taux global d'imposition</span><span class="val" id="fn-taux-global">—</span></div>
+            <div class="divider"></div>
+            <div class="row bad"><span class="lbl">❌ Impôt moyen/an</span><span class="val" id="fn-impot">—</span></div>
+            <div class="row bad"><span class="lbl">❌ Impôt total sur <span id="fn-duree">20</span> ans</span><span class="val" id="fn-impot-total">—</span></div>
+            <div class="row good"><span class="lbl">✅ Surcoût revente</span><span class="val">0 €</span></div>
+            <div class="row total"><span class="lbl">🎯 Coût fiscal TOTAL</span><span class="val" id="fn-total">—</span></div>
+        </div>
+    </div>
+
+    <div class="verdict-grid">
+        <div class="verdict-box green">
+            <h4>✅ LMNP — Avantages</h4>
+            • Quasi zéro impôt grâce à l'amortissement<br>
+            • Loyer meublé +20-30 % vs nu<br>
+            • Déficit BIC reportable 10 ans<br>
+            • Économie fiscale vs nue : <strong id="lmnp-eco">—</strong>
+        </div>
+        <div class="verdict-box green">
+            <h4>⚠️ LMNP — Inconvénients</h4>
+            • Réintégration amort. à la revente (loi 2025)<br>
+            • Surcoût revente : <strong id="lmnp-surcout">—</strong><br>
+            • CFE + comptable obligatoires<br>
+            • Rotation locataires + fréquente
+        </div>
+        <div class="verdict-box red">
+            <h4>❌ Location Nue — Inconvénients</h4>
+            • Impôts immédiats dès l'année 1<br>
+            • TMI + PS jusqu'à 62,2 %<br>
+            • Coût fiscal total : <strong id="nue-cout-total">—</strong><br>
+            • Loyer inférieur (vide vs meublé)
+        </div>
+        <div class="verdict-box green">
+            <h4>✅ Location Nue — Avantages</h4>
+            • Gestion simple, moins de charges<br>
+            • Bail long = locataire stable<br>
+            • Aucun surcoût à la revente<br>
+            • Régime réel : déficit foncier 10 700 €/an<br>
+            • Dispositif Jeanbrun 2026 en discussion
+        </div>
+    </div>
+
+    <div class="notes-box">
+        <h4>📝 Base légale 2025-2026</h4>
+        <ul>
+            <li><strong>LMNP Régime Réel BIC :</strong> Amortissement bâti 25-30 ans + mobilier 5-10 ans (Art. 39 CGI)</li>
+            <li><strong>Réintégration amort. à la revente :</strong> Loi finances 2025 Art. 84 — Art. 150 VB III CGI (depuis 15/02/2025)</li>
+            <li><strong>Prélèvements sociaux :</strong> 17,2 % en 2025, 18,6 % confirmé 2026 (LFSS 2026)</li>
+            <li><strong>Micro-foncier :</strong> Abattement 30 % — plafond 15 000 €/an de revenus fonciers bruts</li>
+            <li><strong>Régime réel nue :</strong> Charges déductibles + <strong>déficit foncier imputable jusqu'à 10 700 €/an</strong> sur revenu global (excédent reportable 10 ans)</li>
+            <li><strong>Plus-value IR :</strong> Exonération après 22 ans — PS après 30 ans (Art. 150 VC CGI)</li>
+            <li><strong>Dispositif Jeanbrun 2026 :</strong> nouveau statut bailleur privé en discussion au Parlement</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ═══════════ CHART 1 : ENDETTEMENT ═══════════ -->
+<div class="chart-section">
+    <h3>📊 Taux d'Endettement — LMNP vs Nue (Y1, normes bancaires)</h3>
+    <div class="chart-wrap"><canvas id="chartEndet"></canvas></div>
+</div>
+
+<!-- ═══════════ CHART 2 : PATRIMOINE ═══════════ -->
+<div class="chart-section">
+    <h3>📈 Évolution du Patrimoine Net (biens − dettes)</h3>
+    <div class="chart-wrap-tall"><canvas id="chartPatri"></canvas></div>
+</div>
+
+<!-- ═══════════ CHART 3 : CASH-FLOW ═══════════ -->
+<div class="chart-section">
+    <h3>💰 Cash-Flow Appart cumulé (loyers − charges − impôts)</h3>
+    <div class="chart-wrap-tall"><canvas id="chartCash"></canvas></div>
+</div>
+
+<!-- ═══════════ TABLEAU ANNÉE PAR ANNÉE ═══════════ -->
+<div class="table-section">
+    <h3>📅 Détail année par année — Scénario actif</h3>
+    <button class="toggle-table-btn no-print" onclick="toggleTable()">▶ Afficher / Masquer le détail</button>
+    <div id="yearly-wrap" style="display:none;">
+        <table class="yearly" id="yearly-table">
+            <thead>
+                <tr>
+                    <th>Année</th>
+                    <th>Loyer eff.</th>
+                    <th>Charges cash</th>
+                    <th>Résultat fisc.</th>
+                    <th>Impôt</th>
+                    <th>Cash-flow</th>
+                    <th>CRD appart</th>
+                    <th>CRD maison</th>
+                    <th>Val. appart</th>
+                    <th>Val. maison</th>
+                    <th>Patrimoine net</th>
+                </tr>
+            </thead>
+            <tbody id="yearly-body"></tbody>
+        </table>
+    </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+/* ══════════ ÉTAT ══════════ */
+let currentScenario = 'lmnp';
+let charts = { endet: null, patri: null, cash: null };
+let lastResults = null;
+
+/* ══════════ UTIL ══════════ */
+function euro(v) {
+    if (!isFinite(v)) v = 0;
+    return new Intl.NumberFormat('fr-FR', { style:'currency', currency:'EUR', maximumFractionDigits: 0 }).format(v || 0);
+}
+function pct(v) { return (v || 0).toFixed(1) + ' %'; }
+function val(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const v = parseFloat(el.value);
+    return isFinite(v) ? v : 0;
+}
+
+function mortgage(capital, tauxAnnuel, years) {
+    if (capital <= 0 || years <= 0) return 0;
+    const tm = tauxAnnuel / 100 / 12;
+    const n  = years * 12;
+    if (tm === 0) return capital / n;
+    return capital * (tm * Math.pow(1 + tm, n)) / (Math.pow(1 + tm, n) - 1);
+}
+
+/* CRD année par année à partir d'un capital, mensualité, taux */
+function projectCredit(capital, tauxAnnuel, mensaMens, years) {
+    // Retourne un tableau de longueur years+1 :
+    //   [{ crd, interets_annee }] : crd au début de l'année, intérêts payés sur l'année
+    const tm = tauxAnnuel / 100 / 12;
+    let crd = Math.max(0, capital);
+    const result = [{ crd, interets_annee: 0 }];
+    if (capital <= 0 || mensaMens <= 0) {
+        for (let y = 1; y <= years; y++) result.push({ crd: 0, interets_annee: 0 });
+        return result;
+    }
+    for (let y = 1; y <= years; y++) {
+        let int_an = 0;
+        for (let m = 0; m < 12; m++) {
+            if (crd <= 0) break;
+            const int_mois = crd * tm;
+            let cap_mois = mensaMens - int_mois;
+            if (cap_mois <= 0) cap_mois = 0; // mensualité < intérêts : pas d'amortissement
+            if (cap_mois > crd) cap_mois = crd;
+            crd -= cap_mois;
+            int_an += int_mois;
+            if (crd < 0.01) crd = 0;
+        }
+        result.push({ crd, interets_annee: int_an });
+    }
+    return result;
+}
+
+/* ══════════ CALCUL PRINCIPAL ══════════ */
+function calculate() {
+    const inp = {
+        // Appart
+        ap_prix_achat: val('apart_prix_achat'),
+        ap_valeur:     val('apart_valeur'),
+        ap_reste:      val('apart_reste_credit'),
+        ap_mensa:      val('apart_mensualite'),
+        ap_duree:      val('apart_duree'),
+        ap_taux:       val('apart_taux'),
+        ap_assur:      val('apart_assurance'),
+        ap_taxe:       val('apart_taxe'),
+        ap_copro:      val('apart_copro'),
+        ap_pno:        val('apart_ass_pno'),
+        // LMNP
+        lmnp_loyer:        val('lmnp_loyer'),
+        lmnp_vacance:      val('lmnp_vacance') / 100,
+        lmnp_gestion_pct:  val('lmnp_gestion_pct') / 100,
+        lmnp_agence_fixe:  val('lmnp_agence_fixe'),
+        lmnp_gli:          val('lmnp_gli'),
+        lmnp_cfe:          val('lmnp_cfe'),
+        lmnp_comptable:    val('lmnp_comptable'),
+        lmnp_mobilier:     val('lmnp_mobilier'),
+        lmnp_mob_initial:  val('lmnp_mob_initial'),
+        // Nue
+        nue_loyer:        val('nue_loyer'),
+        nue_vacance:      val('nue_vacance') / 100,
+        nue_regime:       document.getElementById('nue_regime').value,
+        nue_travaux:      val('nue_travaux'),
+        nue_gestion_pct:  val('nue_gestion_pct') / 100,
+        nue_gli:          val('nue_gli'),
+        // Maison
+        m_prix:      val('maison_prix'),
+        m_apport:    val('maison_apport'),
+        m_duree:     val('maison_duree'),
+        m_taux:      val('maison_taux'),
+        m_assur:     val('maison_assurance'),
+        m_notaire:   val('maison_notaire'),
+        m_garantie:  val('maison_garantie'),
+        m_dossier:   val('maison_dossier'),
+        m_taxe:      val('maison_taxe'),
+        m_entretien: val('maison_entretien'),
+        m_gros:      val('maison_gros_entretien'),
+        m_ass_hab:   val('maison_ass_hab'),
+        m_copro:     val('maison_copro'),
+        // Options
+        duree_sim: Math.max(1, Math.round(val('duree_sim'))),
+        revenus:   val('revenu_foyer'),
+        taux_max:  val('taux_max'),
+        tmi:       val('tmi') / 100,
+        ps:        val('ps_taux') / 100,
+        pv_rate:   val('pv_taux') / 100,
+        g_loyer:   val('growth_loyer') / 100,
+        g_charges: val('growth_charges') / 100,
+        g_appart:  val('growth_appart') / 100,
+        g_maison:  val('growth_maison') / 100,
+    };
+
+    const N = inp.duree_sim;
+
+    // ── MAISON ──
+    const maison_capital   = Math.max(0, inp.m_prix - inp.m_apport);
+    const maison_mensa     = mortgage(maison_capital, inp.m_taux, inp.m_duree);
+    const maison_dette_mens = maison_mensa + inp.m_assur / 12;
+
+    // ── PROJECTION CRD ──
+    const crdApart  = projectCredit(inp.ap_reste, inp.ap_taux, inp.ap_mensa, N);
+    const crdMaison = projectCredit(maison_capital, inp.m_taux, maison_mensa, N);
+
+    // ── AMORTISSEMENT LMNP ──
+    const base_bati = (inp.ap_prix_achat > 0 ? inp.ap_prix_achat : inp.ap_valeur) * 0.85;
+    const amort_bati_an = base_bati / 27.5;       // moyenne entre bâti 25-30 ans
+    const amort_mob_an  = inp.lmnp_mob_initial / 7;
+
+    // ── BOUCLE ANNÉES POUR LMNP ET NUE ──
+    function simulate(scenar) {
+        const isL = scenar === 'lmnp';
+        let years = [];
+        let amort_reporte = 0;
+        let deficit_reporte = 0;
+
+        for (let y = 1; y <= N; y++) {
+            const t = y - 1;
+            const fLoyer = Math.pow(1 + inp.g_loyer, t);
+            const fCh    = Math.pow(1 + inp.g_charges, t);
+            const fAp    = Math.pow(1 + inp.g_appart, y);
+            const fMa    = Math.pow(1 + inp.g_maison, y);
+
+            const loyerMens = (isL ? inp.lmnp_loyer : inp.nue_loyer) * fLoyer;
+            const vac = isL ? inp.lmnp_vacance : inp.nue_vacance;
+            const loyer_an = loyerMens * 12 * (1 - vac);
+
+            // Charges appart "cash" (€ sortants)
+            const ap_copro_an  = inp.ap_copro * 12 * fCh;
+            const ap_pno_an    = inp.ap_pno * fCh;
+            const ap_taxe_an   = inp.ap_taxe * fCh;
+            const ap_assur_an  = inp.ap_assur;     // assurance crédit fixe
+            const credit_actif = (t < inp.ap_duree) && inp.ap_reste > 0 && inp.ap_mensa > 0;
+            const ap_credit_an = credit_actif ? inp.ap_mensa * 12 : 0;
+            const ap_interets  = credit_actif ? (crdApart[t]?.interets_annee || 0) : 0;
+            // Note: interets payés au cours de l'année y se trouvent en index y dans le tableau
+            const ap_int_y = credit_actif ? (crdApart[y]?.interets_annee || 0) : 0;
+
+            let gestion_an, gli_an, agence_fixe, cfe, comptable, mob_renouv, nue_travaux_an;
+            if (isL) {
+                gestion_an     = inp.lmnp_gestion_pct * loyer_an;
+                gli_an         = inp.lmnp_gli * fCh;
+                agence_fixe    = inp.lmnp_agence_fixe * fCh;
+                cfe            = inp.lmnp_cfe * fCh;
+                comptable      = inp.lmnp_comptable * fCh;
+                mob_renouv     = inp.lmnp_mobilier * fCh;
+                nue_travaux_an = 0;
+            } else {
+                gestion_an     = inp.nue_gestion_pct * loyer_an;
+                gli_an         = inp.nue_gli * fCh;
+                agence_fixe    = 0;
+                cfe            = 0;
+                comptable      = 0;
+                mob_renouv     = 0;
+                nue_travaux_an = inp.nue_travaux * fCh;
+            }
+
+            // Charges cash totales (sorties de cash réelles)
+            const charges_cash_an = ap_copro_an + ap_pno_an + ap_taxe_an
+                + ap_credit_an + ap_assur_an
+                + gestion_an + gli_an + agence_fixe + cfe + comptable + mob_renouv + nue_travaux_an;
+
+            // ── IMPÔT ──
+            let impot_an = 0, resultat_fiscal = 0, charges_deductibles = 0, abattement_or_charges = 0;
+
+            if (isL) {
+                // LMNP régime réel
+                charges_deductibles = ap_int_y + ap_copro_an + ap_pno_an + ap_taxe_an
+                    + ap_assur_an + gestion_an + gli_an + agence_fixe + cfe + comptable + mob_renouv;
+                const amort_total = amort_bati_an + amort_mob_an + amort_reporte;
+                const res_avant_amort = loyer_an - charges_deductibles - deficit_reporte;
+                if (res_avant_amort > 0) {
+                    const amort_utilise = Math.min(amort_total, res_avant_amort);
+                    amort_reporte = amort_total - amort_utilise;
+                    resultat_fiscal = res_avant_amort - amort_utilise;
+                    deficit_reporte = 0;
+                } else {
+                    deficit_reporte = -res_avant_amort;
+                    amort_reporte = amort_total;
+                    resultat_fiscal = 0;
+                }
+                impot_an = Math.max(0, resultat_fiscal) * (inp.tmi + inp.ps);
+            } else {
+                if (inp.nue_regime === 'micro') {
+                    abattement_or_charges = loyer_an * 0.30;
+                    resultat_fiscal = loyer_an - abattement_or_charges;
+                    impot_an = resultat_fiscal * (inp.tmi + inp.ps);
+                } else {
+                    // Régime réel nue
+                    charges_deductibles = ap_int_y + ap_copro_an + ap_pno_an + ap_taxe_an
+                        + ap_assur_an + gestion_an + gli_an + nue_travaux_an;
+                    abattement_or_charges = charges_deductibles;
+                    const res_brut = loyer_an - charges_deductibles - deficit_reporte;
+                    if (res_brut >= 0) {
+                        resultat_fiscal = res_brut;
+                        deficit_reporte = 0;
+                        impot_an = resultat_fiscal * (inp.tmi + inp.ps);
+                    } else {
+                        // Déficit foncier : 10 700 € imputable sur revenu global
+                        const def = -res_brut;
+                        const imputable = Math.min(def, 10700);
+                        deficit_reporte = def - imputable;
+                        resultat_fiscal = res_brut;
+                        impot_an = -imputable * inp.tmi; // économie d'impôt
+                    }
+                }
+            }
+
+            const cf_appart_an = loyer_an - charges_cash_an - impot_an;
+            const ap_crd = crdApart[y]?.crd || 0;
+            const m_crd  = crdMaison[y]?.crd || 0;
+            const ap_val = (inp.ap_valeur || inp.ap_prix_achat) * fAp;
+            const m_val  = inp.m_prix * fMa;
+            const patrimoine = ap_val + m_val - ap_crd - m_crd;
+
+            years.push({
+                annee: y,
+                loyer_an, charges_cash_an, charges_deductibles, abattement_or_charges,
+                resultat_fiscal, impot_an, cf_appart_an,
+                ap_crd, m_crd, ap_val, m_val, patrimoine,
+                ap_interets: ap_int_y, amort_reporte, deficit_reporte
+            });
+        }
+        return years;
+    }
+
+    const yLMNP = simulate('lmnp');
+    const yNUE  = simulate('nue');
+
+    // ── AGRÉGATS ──
+    const sum = (arr, k) => arr.reduce((s, x) => s + x[k], 0);
+
+    // Endettement bancaire (Y1) — méthode : 70 % du loyer reconnu comme revenu
+    const loy_lmnp_mens = inp.lmnp_loyer * (1 - inp.lmnp_vacance);
+    const loy_nue_mens  = inp.nue_loyer  * (1 - inp.nue_vacance);
+    const charges_lmnp_mens_y1 = yLMNP[0].charges_cash_an / 12;
+    const charges_nue_mens_y1  = yNUE[0].charges_cash_an / 12;
+    // dette retenue = maison + max(0, charges_appart - 70% loyer)
+    const dette_lmnp = maison_dette_mens + Math.max(0, charges_lmnp_mens_y1 - 0.7 * loy_lmnp_mens);
+    const dette_nue  = maison_dette_mens + Math.max(0, charges_nue_mens_y1  - 0.7 * loy_nue_mens);
+    const taux_lmnp = inp.revenus > 0 ? (dette_lmnp / inp.revenus) * 100 : 0;
+    const taux_nue  = inp.revenus > 0 ? (dette_nue  / inp.revenus) * 100 : 0;
+
+    const impot_cum_lmnp = sum(yLMNP, 'impot_an');
+    const impot_cum_nue  = sum(yNUE,  'impot_an');
+
+    // Surcoût revente LMNP (amortissements réintégrés à la PV)
+    const amort_cum_consomme = Math.max(0, (amort_bati_an + amort_mob_an) * N - (yLMNP[N-1]?.amort_reporte || 0));
+    const surcout_lmnp = amort_cum_consomme * (inp.pv_rate + inp.ps);
+
+    // Effort d'épargne mensuel Y1 = dépense nette mensuelle pour le ménage
+    // = mensualité maison + (charges appart - loyer + impôt) /12
+    const effort_lmnp_mens = (12 * maison_dette_mens + yLMNP[0].charges_cash_an - yLMNP[0].loyer_an + yLMNP[0].impot_an) / 12;
+    const effort_nue_mens  = (12 * maison_dette_mens + yNUE[0].charges_cash_an  - yNUE[0].loyer_an  + yNUE[0].impot_an)  / 12;
+
+    // Patrimoine final (net surcoût)
+    const patri_lmnp_final = (yLMNP[N-1]?.patrimoine || 0) - surcout_lmnp;
+    const patri_nue_final  = (yNUE[N-1]?.patrimoine  || 0);
+
+    lastResults = {
+        inp, N, yLMNP, yNUE,
+        taux_lmnp, taux_nue,
+        impot_cum_lmnp, impot_cum_nue, surcout_lmnp,
+        effort_lmnp_mens, effort_nue_mens,
+        patri_lmnp_final, patri_nue_final,
+        amort_bati_an, amort_mob_an,
+        maison_dette_mens, maison_mensa,
+        charges_lmnp_mens_y1, charges_nue_mens_y1,
+        loy_lmnp_mens, loy_nue_mens,
+    };
+
+    updateAll();
+}
+
+/* ══════════ UPDATE ALL ══════════ */
+function updateAll() {
+    const r = lastResults; if (!r) return;
+    const isL = currentScenario === 'lmnp';
+    const taux = isL ? r.taux_lmnp : r.taux_nue;
+    const cf_y1 = (isL ? r.yLMNP[0].cf_appart_an : r.yNUE[0].cf_appart_an) / 12;
+    const effort = isL ? r.effort_lmnp_mens : r.effort_nue_mens;
+    const impot_cum = isL ? (r.impot_cum_lmnp + r.surcout_lmnp) : r.impot_cum_nue;
+    const patri = isL ? r.patri_lmnp_final : r.patri_nue_final;
+
+    updateBanner(currentScenario, taux, r.inp.taux_max, r);
+    updateBannerRenta(currentScenario, r);
+
+    // Dashboard
+    document.getElementById('dash-scenario').textContent = isL ? '🟠 LMNP' : '🔵 Nue';
+    document.getElementById('dash-taux').textContent = pct(taux);
+    document.getElementById('dash-taux-sub').textContent = 'max ' + pct(r.inp.taux_max);
+    const cfEl = document.getElementById('dash-cashflow');
+    cfEl.textContent = euro(cf_y1);
+    cfEl.style.color = cf_y1 >= 0 ? '#1b5e20' : '#b71c1c';
+    const efEl = document.getElementById('dash-effort');
+    efEl.textContent = euro(effort);
+    efEl.style.color = effort > 0 ? '#b71c1c' : '#1b5e20';
+    document.getElementById('dash-impots').textContent = euro(impot_cum);
+    document.getElementById('dash-impots-sub').textContent = 'sur ' + r.N + ' ans + revente';
+    document.getElementById('dash-patrimoine').textContent = euro(patri);
+    document.getElementById('dash-patrimoine-sub').textContent = 'à ' + r.N + ' ans';
+
+    updateFiscal(r);
+    updateChartEndet(r);
+    updateChartPatri(r);
+    updateChartCash(r);
+    updateYearlyTable(r);
+}
+
+/* ══════════ BANNER ══════════ */
+function updateBanner(scenar, taux, taux_max, r) {
+    const isL = scenar === 'lmnp';
+    const nom = isL ? 'LMNP' : 'Nue';
+    const cf = (isL ? r.yLMNP[0].cf_appart_an : r.yNUE[0].cf_appart_an) / 12;
+    const charges_mens = isL ? r.charges_lmnp_mens_y1 : r.charges_nue_mens_y1;
+    const loyer_mens = isL ? r.loy_lmnp_mens : r.loy_nue_mens;
+
+    const banner = document.getElementById('banner');
+    const icon   = document.getElementById('banner-icon');
+    const title  = document.getElementById('banner-title');
+    const text   = document.getElementById('banner-text');
+
+    let color, bg, verdict;
+    if (taux > 35) { verdict = '🚫 PROJET CRITIQUE — Endettement trop élevé'; color = '#b71c1c'; bg = '#ffcdd2'; }
+    else if (taux > taux_max) { verdict = '⚠️ PROJET RISQUÉ — Endettement limite'; color = '#e65100'; bg = '#fff3e0'; }
+    else { verdict = '✅ PROJET VIABLE — Endettement conforme'; color = '#1b5e20'; bg = '#e8f5e9'; }
+
+    banner.style.background  = bg;
+    banner.style.borderColor = color;
+    icon.textContent  = taux > 35 ? '🚫' : taux > taux_max ? '⚠️' : '✅';
+    title.textContent = verdict + ' (Scénario ' + nom + ')';
+    title.style.color = color;
+    text.innerHTML = `
+        <strong>Taux endettement ${nom} :</strong> ${pct(taux)} / max ${pct(taux_max)}
+        &nbsp;|&nbsp; <strong>Cash-flow appart Y1 :</strong> ${euro(cf)}/mois<br>
+        <strong>Charges appart Y1 :</strong> ${euro(charges_mens)}/mois
+        &nbsp;|&nbsp; <strong>Loyer effectif :</strong> ${euro(loyer_mens)}/mois
+        &nbsp;|&nbsp; <strong>Mensualité maison :</strong> ${euro(r.maison_dette_mens)}/mois
+    `;
+}
+
+/* ══════════ BANNER RENTABILITÉ LOCATION vs SALAIRE ══════════ */
+function updateBannerRenta(scenar, r) {
+    const isL = scenar === 'lmnp';
+    const nom = isL ? 'LMNP' : 'Location Nue';
+    const yArr = isL ? r.yLMNP : r.yNUE;
+    const cf_y1 = yArr[0].cf_appart_an / 12; // mensuel après impôts Y1
+    const cf_cum = yArr.reduce((s, x) => s + x.cf_appart_an, 0);
+    const revenus = r.inp.revenus;
+    const pct_salaire = revenus > 0 ? (cf_y1 / revenus) * 100 : 0;
+
+    // Rendements
+    const valeur = r.inp.ap_valeur || r.inp.ap_prix_achat || 1;
+    const loyer_brut_an = (isL ? r.inp.lmnp_loyer : r.inp.nue_loyer) * 12;
+    const rendement_brut = valeur > 0 ? (loyer_brut_an / valeur) * 100 : 0;
+    const rendement_net_net = valeur > 0 ? (yArr[0].cf_appart_an / valeur) * 100 : 0;
+
+    const banner = document.getElementById('banner-renta');
+    const icon   = document.getElementById('banner-renta-icon');
+    const title  = document.getElementById('banner-renta-title');
+    const text   = document.getElementById('banner-renta-text');
+
+    let iconChar, verdict, color, bg, impact, conseil;
+    const absPct = Math.abs(pct_salaire);
+
+    if (cf_y1 >= 100) {
+        iconChar = '💰';
+        verdict  = 'LOCATION TRÈS RENTABLE — Génère un revenu net';
+        color = '#1b5e20'; bg = '#c8e6c9';
+        impact = `<strong style="color:#1b5e20">+${euro(cf_y1)}/mois</strong> de revenu net (soit <strong>+${pct_salaire.toFixed(1)} %</strong> de votre salaire)`;
+        conseil = '✅ Le bien s\'autofinance et génère du cash. Aucun impact négatif sur votre budget mensuel.';
+    } else if (cf_y1 >= 0) {
+        iconChar = '✅';
+        verdict  = 'LOCATION AUTOPORTANTE — À l\'équilibre';
+        color = '#2e7d32'; bg = '#e8f5e9';
+        impact = `<strong style="color:#2e7d32">+${euro(cf_y1)}/mois</strong> (équilibre quasi parfait, +${pct_salaire.toFixed(1)} % salaire)`;
+        conseil = '✅ Le loyer couvre toutes les charges et les impôts. Le bien ne pèse pas sur votre budget.';
+    } else if (absPct < 5) {
+        iconChar = '⚖️';
+        verdict  = 'LOCATION QUASI-RENTABLE — Léger effort';
+        color = '#f57c00'; bg = '#fff8e1';
+        impact = `<strong style="color:#f57c00">${euro(cf_y1)}/mois</strong> à compléter (soit <strong>${absPct.toFixed(1)} %</strong> du salaire)`;
+        conseil = '🟡 Effort raisonnable. Acceptable si vous valorisez la constitution de patrimoine sur le long terme.';
+    } else if (absPct < 10) {
+        iconChar = '⚠️';
+        verdict  = 'LOCATION DÉFICITAIRE — Effort notable';
+        color = '#e65100'; bg = '#fff3e0';
+        impact = `<strong style="color:#e65100">${euro(cf_y1)}/mois</strong> à compléter (soit <strong>${absPct.toFixed(1)} %</strong> du salaire)`;
+        conseil = '🟠 Effort significatif. À cumuler avec la mensualité maison, vérifiez que le reste à vivre est confortable.';
+    } else {
+        iconChar = '🔴';
+        verdict  = 'LOCATION TRÈS DÉFICITAIRE — Consomme du salaire';
+        color = '#b71c1c'; bg = '#ffcdd2';
+        impact = `<strong style="color:#b71c1c">${euro(cf_y1)}/mois</strong> à compléter (soit <strong>${absPct.toFixed(1)} %</strong> du salaire)`;
+        conseil = '🚫 Effort très lourd cumulé à la maison. Envisagez : augmenter le loyer, optimiser les charges, ou revendre l\'appart pour augmenter l\'apport maison.';
+    }
+
+    banner.style.background  = bg;
+    banner.style.borderColor = color;
+    icon.textContent = iconChar;
+    title.textContent = verdict + ' (Scénario ' + nom + ')';
+    title.style.color = color;
+    text.innerHTML = `
+        <strong>Impact mensuel sur le salaire :</strong> ${impact}<br>
+        <strong>Cash-flow cumulé sur ${r.N} ans :</strong> ${euro(cf_cum)}
+        &nbsp;|&nbsp; <strong>Rendement brut :</strong> ${rendement_brut.toFixed(2)} %
+        &nbsp;|&nbsp; <strong>Rendement net-net :</strong> ${rendement_net_net.toFixed(2)} %<br>
+        ${conseil}
+    `;
+}
+
+/* ══════════ FISCAL ══════════ */
+function updateFiscal(r) {
+    const N = r.N;
+    document.getElementById('fl-duree').textContent = N;
+    document.getElementById('fn-duree').textContent = N;
+
+    const yL = r.yLMNP[0], yN = r.yNUE[0];
+
+    // LMNP
+    document.getElementById('fl-loyer').textContent       = euro(r.inp.lmnp_loyer);
+    document.getElementById('fl-loyer-an').textContent    = euro(yL.loyer_an);
+    document.getElementById('fl-charges').textContent     = euro(yL.charges_deductibles);
+    document.getElementById('fl-amort-bati').textContent  = euro(r.amort_bati_an);
+    document.getElementById('fl-amort-mob').textContent   = euro(r.amort_mob_an);
+    document.getElementById('fl-resultat').textContent    = euro(yL.resultat_fiscal);
+    document.getElementById('fl-impot').textContent       = euro(r.impot_cum_lmnp / N);
+    document.getElementById('fl-impot-total').textContent = euro(r.impot_cum_lmnp);
+    document.getElementById('fl-revente').textContent     = euro(r.surcout_lmnp);
+    document.getElementById('fl-total').textContent       = euro(r.impot_cum_lmnp + r.surcout_lmnp);
+
+    // Nue
+    const isReel = r.inp.nue_regime === 'reel';
+    document.getElementById('fn-titre').textContent = isReel
+        ? '🔵 Location Nue — Régime Réel (déficit foncier)'
+        : '🔵 Location Nue — Micro-foncier';
+    document.getElementById('fn-abat-lbl').textContent = isReel ? 'Charges déductibles' : 'Abattement (30 %)';
+    document.getElementById('fn-loyer').textContent       = euro(r.inp.nue_loyer);
+    document.getElementById('fn-loyer-an').textContent    = euro(yN.loyer_an);
+    document.getElementById('fn-abattement').textContent  = euro(yN.abattement_or_charges);
+    document.getElementById('fn-rev-imp').textContent     = euro(Math.max(0, yN.resultat_fiscal));
+    document.getElementById('fn-tmi').textContent         = pct(r.inp.tmi * 100);
+    document.getElementById('fn-ps').textContent          = pct(r.inp.ps * 100);
+    document.getElementById('fn-taux-global').textContent = pct((r.inp.tmi + r.inp.ps) * 100);
+    document.getElementById('fn-impot').textContent       = euro(r.impot_cum_nue / N);
+    document.getElementById('fn-impot-total').textContent = euro(r.impot_cum_nue);
+    document.getElementById('fn-total').textContent       = euro(r.impot_cum_nue);
+
+    // Verdicts
+    const eco = r.impot_cum_nue - (r.impot_cum_lmnp + r.surcout_lmnp);
+    document.getElementById('lmnp-eco').textContent      = euro(Math.max(0, eco));
+    document.getElementById('lmnp-surcout').textContent  = euro(r.surcout_lmnp);
+    document.getElementById('nue-cout-total').textContent = euro(r.impot_cum_nue);
+}
+
+/* ══════════ CHARTS ══════════ */
+function updateChartEndet(r) {
+    const ctx = document.getElementById('chartEndet').getContext('2d');
+    if (charts.endet) charts.endet.destroy();
+    const tmx = r.inp.taux_max;
+    charts.endet = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['LMNP (Meublé)', 'Location Nue'],
+            datasets: [{
+                label: 'Taux endettement (%)',
+                data: [r.taux_lmnp, r.taux_nue],
+                backgroundColor: [
+                    r.taux_lmnp > tmx ? '#e53935' : '#ff9800',
+                    r.taux_nue  > tmx ? '#e53935' : '#1976d2',
+                ],
+                borderRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: c => c.parsed.y.toFixed(1) + ' %' } },
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: Math.max(45, r.taux_lmnp + 5, r.taux_nue + 5),
+                    ticks: { callback: v => v + ' %' }
+                }
+            }
+        }
+    });
+    // ligne limite max
+    const plugin = {
+        id: 'limitLine_' + Date.now(),
+        afterDraw(chart) {
+            const { ctx, scales: { y } } = chart;
+            const yPx = y.getPixelForValue(tmx);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(chart.chartArea.left, yPx);
+            ctx.lineTo(chart.chartArea.right, yPx);
+            ctx.strokeStyle = '#388e3c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.fillStyle = '#388e3c';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('Limite ' + tmx + ' %', chart.chartArea.left + 6, yPx - 6);
+            ctx.restore();
+        }
+    };
+    charts.endet.config.plugins = [plugin];
+    charts.endet.update();
+}
+
+function updateChartPatri(r) {
+    const ctx = document.getElementById('chartPatri').getContext('2d');
+    if (charts.patri) charts.patri.destroy();
+    const labels = r.yLMNP.map(y => 'A' + y.annee);
+    charts.patri = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                { label: 'LMNP', data: r.yLMNP.map(y => y.patrimoine), borderColor: '#ff9800', backgroundColor: 'rgba(255,152,0,0.15)', fill: true, tension: 0.3, borderWidth: 2 },
+                { label: 'Nue',  data: r.yNUE.map(y => y.patrimoine),  borderColor: '#1976d2', backgroundColor: 'rgba(25,118,210,0.15)', fill: true, tension: 0.3, borderWidth: 2 },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: c => c.dataset.label + ' : ' + euro(c.parsed.y) } },
+            },
+            scales: { y: { ticks: { callback: v => Math.round(v / 1000) + 'k€' } } }
+        }
+    });
+}
+
+function updateChartCash(r) {
+    const ctx = document.getElementById('chartCash').getContext('2d');
+    if (charts.cash) charts.cash.destroy();
+    const labels = r.yLMNP.map(y => 'A' + y.annee);
+    let cL = 0, cN = 0;
+    const dL = r.yLMNP.map(y => (cL += y.cf_appart_an, cL));
+    const dN = r.yNUE.map(y =>  (cN += y.cf_appart_an, cN));
+    charts.cash = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                { label: 'LMNP cumulé', data: dL, borderColor: '#ff9800', backgroundColor: 'rgba(255,152,0,0.15)', fill: true, tension: 0.3, borderWidth: 2 },
+                { label: 'Nue cumulé',  data: dN, borderColor: '#1976d2', backgroundColor: 'rgba(25,118,210,0.15)', fill: true, tension: 0.3, borderWidth: 2 },
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { label: c => c.dataset.label + ' : ' + euro(c.parsed.y) } },
+            },
+            scales: { y: { ticks: { callback: v => Math.round(v / 1000) + 'k€' } } }
+        }
+    });
+}
+
+/* ══════════ TABLE ══════════ */
+function updateYearlyTable(r) {
+    const body = document.getElementById('yearly-body');
+    const years = currentScenario === 'lmnp' ? r.yLMNP : r.yNUE;
+    body.innerHTML = years.map(y => `
+        <tr>
+            <td>A${y.annee}</td>
+            <td>${euro(y.loyer_an)}</td>
+            <td>${euro(y.charges_cash_an)}</td>
+            <td>${euro(y.resultat_fiscal)}</td>
+            <td>${euro(y.impot_an)}</td>
+            <td style="color:${y.cf_appart_an >= 0 ? '#1b5e20' : '#b71c1c'};font-weight:600">${euro(y.cf_appart_an)}</td>
+            <td>${euro(y.ap_crd)}</td>
+            <td>${euro(y.m_crd)}</td>
+            <td>${euro(y.ap_val)}</td>
+            <td>${euro(y.m_val)}</td>
+            <td><strong>${euro(y.patrimoine)}</strong></td>
+        </tr>
+    `).join('');
+}
+
+function toggleTable() {
+    const wrap = document.getElementById('yearly-wrap');
+    wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+}
+
+/* ══════════ TOGGLE / IO ══════════ */
+function switchScenario(s) {
+    currentScenario = s;
+    document.getElementById('btn-lmnp').className = s === 'lmnp' ? 'toggle-btn active' : 'toggle-btn inactive';
+    document.getElementById('btn-nue').className  = s === 'nue'  ? 'toggle-btn active' : 'toggle-btn inactive';
+    updateAll();
+}
+
+function generatePDF() { window.print(); }
+
+function saveData() {
+    const data = {};
+    document.querySelectorAll('input[type="number"], select').forEach(el => { data[el.id] = el.value; });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'simulation_immo_v8.json';
+    a.click();
+}
+
+function loadData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            const data = JSON.parse(e.target.result);
+            Object.keys(data).forEach(key => {
+                const el = document.getElementById(key);
+                if (el) el.value = data[key];
+            });
+            calculate();
+        } catch { alert('Fichier invalide'); }
+    };
+    reader.readAsText(file);
+}
+
+function resetData() {
+    if (!confirm('Réinitialiser toutes les valeurs aux valeurs par défaut ?')) return;
+    document.querySelectorAll('input[type="number"]').forEach(el => { el.value = el.defaultValue; });
+    document.querySelectorAll('select').forEach(el => {
+        for (let i = 0; i < el.options.length; i++) {
+            if (el.options[i].defaultSelected) { el.selectedIndex = i; break; }
+        }
+    });
+    calculate();
+}
+
+/* ══════════ INIT ══════════ */
+calculate();
+</script>
+</body>
+</html>
